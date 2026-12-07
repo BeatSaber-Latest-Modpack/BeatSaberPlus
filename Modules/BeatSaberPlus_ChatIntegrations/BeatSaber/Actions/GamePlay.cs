@@ -847,7 +847,7 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
 
                     if (l_ColorManager != null)
                     {
-                        l_ColorSchemeBackup = l_ColorManager.GetProperty<ColorScheme, ColorManager>("_colorScheme");
+                        l_ColorSchemeBackup = l_ColorManager.GetField<ColorScheme, ColorManager>("_colorScheme");
                         if (l_ColorSchemeBackup != null && !p_UseDefault)
                         {
                             var l_ColorScheme = new ColorScheme("", "", false, "", false,
@@ -856,7 +856,7 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
                                 l_ColorSchemeBackup.environmentColor0Boost, l_ColorSchemeBackup.environmentColor1Boost,
                                 l_ColorSchemeBackup.obstaclesColor);
 
-                            l_ColorManager.SetProperty<ColorManager, ColorScheme>("_colorScheme", l_ColorScheme);
+                            l_ColorManager.SetField<ColorManager, ColorScheme>("_colorScheme", l_ColorScheme);
                         }
                     }
                 }
@@ -885,7 +885,7 @@ namespace BeatSaberPlus_ChatIntegrations.BeatSaber.Actions
                 l_SaberLight.color = l_Color;
 
                 if (!p_UseDefault && l_I == (l_Sabers.Length - 1))
-                    l_ColorManager.SetProperty<ColorManager, ColorScheme>("_colorScheme", l_ColorSchemeBackup);
+                    l_ColorManager.SetField<ColorManager, ColorScheme>("_colorScheme", l_ColorSchemeBackup);
             }*/
         }
     }
