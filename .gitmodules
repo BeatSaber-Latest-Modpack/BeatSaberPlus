@@ -1,4 +1,4 @@
 [submodule "ChatPlexSDK-BS"]
-	path = ChatPlexSDK-BS
-	url = https://github.com/BeatSaber-Latest-Modpack/ChatPlexSDK-BS.git
+	path = ChatPlexSDK_BS
+	url = https://github.com/BeatSaber-Latest-Modpack/ChatPlexSDK_BS.git
 	branch = 1.46.0
