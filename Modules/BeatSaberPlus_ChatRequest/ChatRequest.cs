@@ -222,6 +222,15 @@ namespace BeatSaberPlus_ChatRequest
                     var l_CurrentMap    = CP_SDK_BS.Game.Logic.LevelData?.Data?.beatmapLevel;
                     var l_Mapper        = l_CurrentMap?.allMappers?.FirstOrDefault();
 
+                    if (l_CurrentMap == null)
+                    {
+                        /// Level started without level data: forget the previous level so its info isn't reported for this one
+                        m_LastPlayingLevel              = null;
+                        m_LastPlayingLevelResponse      = "";
+                        m_LastPlayingLevelResponseLink  = "";
+                        return;
+                    }
+
                     if (m_LastPlayingLevel != l_CurrentMap)
                     {
                         m_LastPlayingLevel = l_CurrentMap;
