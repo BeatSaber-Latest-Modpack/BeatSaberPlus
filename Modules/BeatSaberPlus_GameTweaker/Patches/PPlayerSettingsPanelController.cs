@@ -166,10 +166,23 @@ namespace BeatSaberPlus_GameTweaker.Patches
                     m_EnvironmentEffectsFilterDefaultPresetDropdown.transform.parent.parent
                 );
 
-                GameObject.DestroyImmediate(m_OverrideLightsIntensitySetting.transform.Find("SimpleTextDropDown").gameObject);
+                var l_Dropdown = m_OverrideLightsIntensitySetting.transform.Find("SimpleTextDropDown");
+                if (l_Dropdown == null)
+                {
+                    var l_Cloned = m_OverrideLightsIntensitySetting.GetComponentInChildren<EnvironmentEffectsFilterPresetDropdown>(true);
+                    if (l_Cloned != null)
+                        l_Dropdown = l_Cloned.transform;
+                }
+                if (l_Dropdown != null)
+                    GameObject.DestroyImmediate(l_Dropdown.gameObject);
 
-                m_OverrideLightsIntensitySetting.GetComponentInChildren<LocalizedTextMeshProUGUI>().enabled = false;
-                m_OverrideLightsIntensitySetting.GetComponentInChildren<TextMeshProUGUI>().text = "Override lights intensity";
+                /// Game 1.47+: the cloned row may not have a LocalizedTextMeshProUGUI anymore
+                foreach (var l_Localized in m_OverrideLightsIntensitySetting.GetComponentsInChildren<LocalizedTextMeshProUGUI>(true))
+                    l_Localized.enabled = false;
+
+                var l_Text = m_OverrideLightsIntensitySetting.GetComponentInChildren<TextMeshProUGUI>(true);
+                if (l_Text != null)
+                    l_Text.text = "Override lights intensity";
 
                 var l_Slider = CP_SDK.UI.UISystem.SliderFactory.Create("", m_OverrideLightsIntensitySetting.transform);
                 l_Slider.RTransform.anchorMin = new Vector2(0.5f, 0.5f);
