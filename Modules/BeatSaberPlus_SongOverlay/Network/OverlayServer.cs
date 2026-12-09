@@ -298,6 +298,12 @@ namespace BeatSaberPlus_SongOverlay.Network
             }
             else if (p_Scene == CP_SDK_BS.Game.Logic.ESceneType.Menu)
             {
+                if (m_PauseController)
+                {
+                    m_PauseController.didPauseEvent    -= PauseController_didPauseEvent;
+                    m_PauseController.didResumeEvent   -= PauseController_didResumeEvent;
+                }
+
                 m_IsPaused                  = false;
                 m_ScoreController           = null;
                 m_AudioTimeSyncController   = null;
@@ -312,6 +318,28 @@ namespace BeatSaberPlus_SongOverlay.Network
         /// On gameplay start coroutine
         /// </summary>
         /// <returns></returns>
+        /// <summary>
+        /// On pause
+        /// </summary>
+        private static void PauseController_didPauseEvent()
+        {
+            m_IsPaused = true;
+
+            // The level can be torn down while a pause event is still raised (e.g. BeatLeader's replayer on exit)
+            m_PauseEvent.pauseTime  = m_AudioTimeSyncController ? m_AudioTimeSyncController.songTime : 0f;
+            m_PauseEventQueued      = true;
+        }
+        /// <summary>
+        /// On resume
+        /// </summary>
+        private static void PauseController_didResumeEvent()
+        {
+            m_IsPaused = false;
+
+            m_ResumeEvent.resumeTime    = m_AudioTimeSyncController ? m_AudioTimeSyncController.songTime : 0f;
+            m_ResumeEventQueued         = true;
+        }
+
         private static IEnumerator Coroutine_WaitForGameplayReady(CP_SDK_BS.Game.LevelType p_Type, Task<Sprite> p_CoverTask)
         {
             if (p_CoverTask != null)
@@ -398,20 +426,8 @@ namespace BeatSaberPlus_SongOverlay.Network
 
             if (m_PauseController)
             {
-                m_PauseController.didPauseEvent += () =>
-                {
-                    m_IsPaused = true;
-
-                    m_PauseEvent.pauseTime  = m_AudioTimeSyncController.songTime;
-                    m_PauseEventQueued      = true;
-                };
-                m_PauseController.didResumeEvent += () =>
-                {
-                    m_IsPaused = false;
-
-                    m_ResumeEvent.resumeTime    = m_AudioTimeSyncController.songTime;
-                    m_ResumeEventQueued         = true;
-                };
+                m_PauseController.didPauseEvent    += PauseController_didPauseEvent;
+                m_PauseController.didResumeEvent   += PauseController_didResumeEvent;
 
                 m_IsPaused = m_PauseController._paused == PauseController.PauseState.Paused;
             }
