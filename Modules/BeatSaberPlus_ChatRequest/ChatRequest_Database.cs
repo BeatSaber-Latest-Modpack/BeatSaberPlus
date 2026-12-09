@@ -34,7 +34,8 @@ namespace BeatSaberPlus_ChatRequest
                 string l_FilePath = m_DBFilePath;
                 if (!System.IO.File.Exists(l_FilePath))
                 {
-                    Logger.Instance.Error("File not found " + m_DBFilePath);
+                    // No database yet (first launch); it is created on the first save.
+                    Logger.Instance.Debug("No database file yet at " + m_DBFilePath);
                     return;
                 }
 
