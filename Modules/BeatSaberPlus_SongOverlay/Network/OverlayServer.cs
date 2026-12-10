@@ -71,6 +71,10 @@ namespace BeatSaberPlus_SongOverlay.Network
         /// Pause controller
         /// </summary>
         private static PauseController m_PauseController;
+        /// <summary>
+        /// Incremented on every scene change, lets a pending gameplay coroutine detect that its level is gone
+        /// </summary>
+        private static int m_SceneGeneration;
 
         ////////////////////////////////////////////////////////////////////////////
         ////////////////////////////////////////////////////////////////////////////
@@ -265,6 +269,8 @@ namespace BeatSaberPlus_SongOverlay.Network
         /// <param name="p_Scene">New scene</param>
         private static void Logic_OnSceneChange(CP_SDK_BS.Game.Logic.ESceneType p_Scene)
         {
+            m_SceneGeneration++;
+
             if (p_Scene == CP_SDK_BS.Game.Logic.ESceneType.Playing)
             {
                 m_IsPaused = false;
@@ -294,7 +300,7 @@ namespace BeatSaberPlus_SongOverlay.Network
                 l_WorkingMapInfo.characteristic = l_Map.Data.beatmapKey.characteristic.SerializedName();
                 l_WorkingMapInfo.difficulty     = l_Map.Data.beatmapKey.difficulty.ToString();
 
-                CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_WaitForGameplayReady(l_Map.Type, l_CoverTask));
+                CP_SDK.Unity.MTCoroutineStarter.Start(Coroutine_WaitForGameplayReady(l_Map.Type, l_CoverTask, m_SceneGeneration));
             }
             else if (p_Scene == CP_SDK_BS.Game.Logic.ESceneType.Menu)
             {
@@ -304,10 +310,19 @@ namespace BeatSaberPlus_SongOverlay.Network
                     m_PauseController.didResumeEvent   -= PauseController_didResumeEvent;
                 }
 
+                if (m_ComboController)
+                    m_ComboController.comboDidChangeEvent -= ComboController_comboDidChangeEvent;
+                if (m_ScoreController)
+                    m_ScoreController.scoreDidChangeEvent -= ScoreController_scoreDidChangeEvent;
+                if (m_GameEnergyCounter)
+                    m_GameEnergyCounter.gameEnergyDidChangeEvent -= GameEnergyCounter_gameEnergyDidChangeEvent;
+
                 m_IsPaused                  = false;
                 m_ScoreController           = null;
                 m_AudioTimeSyncController   = null;
                 m_PauseController           = null;
+                m_ComboController           = null;
+                m_GameEnergyCounter         = null;
 
                 m_GameStateEvent.gameStateChanged = p_Scene.ToString();
 
@@ -340,11 +355,11 @@ namespace BeatSaberPlus_SongOverlay.Network
             m_ResumeEventQueued         = true;
         }
 
-        private static IEnumerator Coroutine_WaitForGameplayReady(CP_SDK_BS.Game.LevelType p_Type, Task<Sprite> p_CoverTask)
+        private static IEnumerator Coroutine_WaitForGameplayReady(CP_SDK_BS.Game.LevelType p_Type, Task<Sprite> p_CoverTask, int p_Generation)
         {
             if (p_CoverTask != null)
             {
-                yield return new WaitUntil(() => p_CoverTask.IsCompleted || p_CoverTask.Exception != null);
+                yield return new WaitUntil(() => p_CoverTask.IsCompleted || p_CoverTask.Exception != null || p_Generation != m_SceneGeneration);
 
                 var l_BackupRenderTexture = RenderTexture.active;
                 try
@@ -379,18 +394,30 @@ namespace BeatSaberPlus_SongOverlay.Network
                 RenderTexture.active = l_BackupRenderTexture;
             }
 
-            yield return new WaitUntil(() => Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().LastOrDefault());
-            yield return new WaitUntil(() => Resources.FindObjectsOfTypeAll<ScoreController>().LastOrDefault());
-            yield return new WaitUntil(() => Resources.FindObjectsOfTypeAll<ComboController>().LastOrDefault());
-            yield return new WaitUntil(() => Resources.FindObjectsOfTypeAll<GameEnergyCounter>().LastOrDefault());
+            yield return new WaitUntil(() => p_Generation != m_SceneGeneration || Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().LastOrDefault());
+            yield return new WaitUntil(() => p_Generation != m_SceneGeneration || Resources.FindObjectsOfTypeAll<ScoreController>().LastOrDefault());
+            yield return new WaitUntil(() => p_Generation != m_SceneGeneration || Resources.FindObjectsOfTypeAll<ComboController>().LastOrDefault());
+            yield return new WaitUntil(() => p_Generation != m_SceneGeneration || Resources.FindObjectsOfTypeAll<GameEnergyCounter>().LastOrDefault());
 
             if (p_Type != CP_SDK_BS.Game.LevelType.Multiplayer)
-                yield return new WaitUntil(() => Resources.FindObjectsOfTypeAll<PauseController>().LastOrDefault());
+                yield return new WaitUntil(() => p_Generation != m_SceneGeneration || Resources.FindObjectsOfTypeAll<PauseController>().LastOrDefault());
 
-            m_AudioTimeSyncController   = Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().LastOrDefault();
-            m_ScoreController           = Resources.FindObjectsOfTypeAll<ScoreController>().LastOrDefault();
-            m_ComboController           = Resources.FindObjectsOfTypeAll<ComboController>().LastOrDefault();
-            m_GameEnergyCounter         = Resources.FindObjectsOfTypeAll<GameEnergyCounter>().LastOrDefault();
+            // The level was left (or restarted) before gameplay was ready
+            if (p_Generation != m_SceneGeneration)
+                yield break;
+
+            var l_AudioTimeSyncController   = Resources.FindObjectsOfTypeAll<AudioTimeSyncController>().LastOrDefault();
+            var l_ScoreController           = Resources.FindObjectsOfTypeAll<ScoreController>().LastOrDefault();
+            var l_ComboController           = Resources.FindObjectsOfTypeAll<ComboController>().LastOrDefault();
+            var l_GameEnergyCounter         = Resources.FindObjectsOfTypeAll<GameEnergyCounter>().LastOrDefault();
+
+            if (!l_AudioTimeSyncController || !l_ScoreController || !l_ComboController || !l_GameEnergyCounter)
+                yield break;
+
+            m_AudioTimeSyncController   = l_AudioTimeSyncController;
+            m_ScoreController           = l_ScoreController;
+            m_ComboController           = l_ComboController;
+            m_GameEnergyCounter         = l_GameEnergyCounter;
 
             m_MapInfoEvent.mapInfoChanged.time              = m_AudioTimeSyncController.songTime;
             m_MapInfoEvent.mapInfoChanged.timeMultiplier    = m_AudioTimeSyncController.timeScale;
