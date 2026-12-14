@@ -19,7 +19,6 @@ namespace BeatSaberPlus_GameTweaker.UI
 
         private XUIToggle       m_EnvironmentTab_RemoveMusicBandLogo;
         private XUIToggle       m_EnvironmentTab_RemoveFullComboLossAnimation;
-        private XUIToggle       m_EnvironmentTab_NoFake360Maps;
 
         private XUIColorInput   m_LevelSelectionTab_HighlightPlayedSongColor;
         private XUIToggle       m_LevelSelectionTab_HighlightPlayedSong;
@@ -145,10 +144,7 @@ namespace BeatSaberPlus_GameTweaker.UI
                 XUIToggle.Make().SetValue(l_Config.RemoveMusicBandLogo).Bind(ref m_EnvironmentTab_RemoveMusicBandLogo),
 
                 XUIText.Make("Remove full combo loss animation"),
-                XUIToggle.Make().SetValue(l_Config.RemoveFullComboLossAnimation).Bind(ref m_EnvironmentTab_RemoveFullComboLossAnimation),
-
-                XUIText.Make("No fake 360 maps"),
-                XUIToggle.Make().SetValue(l_Config.NoFake360HUD).Bind(ref m_EnvironmentTab_NoFake360Maps)
+                XUIToggle.Make().SetValue(l_Config.RemoveFullComboLossAnimation).Bind(ref m_EnvironmentTab_RemoveFullComboLossAnimation)
             )
             .ForEachDirect<XUIToggle>(x => x.OnValueChanged((_) => OnSettingChanged()));
         }
@@ -313,7 +309,6 @@ namespace BeatSaberPlus_GameTweaker.UI
             var l_EnvironmentConfig = GTConfig.Instance.Environment;
             l_EnvironmentConfig.RemoveMusicBandLogo           = m_EnvironmentTab_RemoveMusicBandLogo.Element.GetValue();
             l_EnvironmentConfig.RemoveFullComboLossAnimation  = m_EnvironmentTab_RemoveFullComboLossAnimation.Element.GetValue();
-            l_EnvironmentConfig.NoFake360HUD                  = m_EnvironmentTab_NoFake360Maps.Element.GetValue();
             #endregion
 
             #region LevelSelection Tab
@@ -410,7 +405,6 @@ namespace BeatSaberPlus_GameTweaker.UI
             #region Environment Tab
             m_EnvironmentTab_RemoveMusicBandLogo            .SetValue(GTConfig.Instance.Environment.RemoveMusicBandLogo);
             m_EnvironmentTab_RemoveFullComboLossAnimation   .SetValue(GTConfig.Instance.Environment.RemoveFullComboLossAnimation);
-            m_EnvironmentTab_NoFake360Maps                  .SetValue(GTConfig.Instance.Environment.NoFake360HUD);
             #endregion
 
             #region LevelSelection Tab

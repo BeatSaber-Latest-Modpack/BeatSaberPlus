@@ -9,7 +9,6 @@ namespace BeatSaberPlus_GameTweaker
         {
             [JsonProperty] internal bool RemoveMusicBandLogo            = false;
             [JsonProperty] internal bool RemoveFullComboLossAnimation   = false;
-            [JsonProperty] internal bool NoFake360HUD                   = true;
         }
         internal class _LevelSelection
         {
