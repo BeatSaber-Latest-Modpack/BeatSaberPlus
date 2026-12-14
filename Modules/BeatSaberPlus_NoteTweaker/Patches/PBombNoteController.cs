@@ -20,7 +20,8 @@ namespace BeatSaberPlus_NoteTweaker.Patches
         private static bool     m_TempEnabled       = false;
         private static Color    m_Color             = DEFAULT_COLOR;
         private static Material m_SharedMaterial    = null;
-        private static bool     m_ShouldRecolorize  = false;
+        private static bool     m_OverrideColor     = false;
+        private static Color?   m_OriginalColor     = null;
         private static Vector3  m_Scale;
         private static float    m_InvScale;
         private static Vector3  m_TempScale;
@@ -37,11 +38,7 @@ namespace BeatSaberPlus_NoteTweaker.Patches
             if (!m_SharedMaterial)
                 m_SharedMaterial = __instance.GetComponentInChildren<Renderer>().sharedMaterial;
 
-            if (m_ShouldRecolorize && m_SharedMaterial)
-            {
-                m_SharedMaterial.SetColor(SIMPLE_COLOR_ID, m_Color);
-                m_ShouldRecolorize = false;
-            }
+            ApplyColor(m_OverrideColor);
 
             if (!m_Enabled && !m_TempEnabled)
                 return;
@@ -63,20 +60,42 @@ namespace BeatSaberPlus_NoteTweaker.Patches
             var l_BombScale = FilterScale(NTConfig.Instance.Enabled ? l_Profile.BombsScale : 1.0f);
 
             m_Enabled               = IsScaleAllowed() ? NTConfig.Instance.Enabled : false;
-            m_ShouldRecolorize      = true;
-            m_Color                 = (m_Enabled && l_Profile.BombsOverrideColor) ? l_Profile.BombsColor : DEFAULT_COLOR;
+            m_OverrideColor         = m_Enabled && l_Profile.BombsOverrideColor;
+            m_Color                 = m_OverrideColor ? l_Profile.BombsColor : DEFAULT_COLOR;
             m_Scale                 = (     l_BombScale) * Vector3.one;
             m_InvScale              =  1f / l_BombScale;
 
             if (p_OnSceneSwitch)
                 m_TempEnabled = false;
 
-            if (m_SharedMaterial)
+            /// Our color is applied when a bomb spawns, so that other mods see the original one when the level loads
+            if (!m_OverrideColor || CP_SDK_BS.Game.Logic.ActiveScene != CP_SDK_BS.Game.Logic.ESceneType.Playing)
+                ApplyColor(false);
+        }
+        /// <summary>
+        /// Apply or restore the color, without touching it when there is no override because other mods can change it too
+        /// </summary>
+        /// <param name="p_Override">Should use our color</param>
+        private static void ApplyColor(bool p_Override)
+        {
+            if (!m_SharedMaterial)
+                return;
+
+            if (p_Override)
             {
-                if (CP_SDK_BS.Game.Logic.ActiveScene == CP_SDK_BS.Game.Logic.ESceneType.Playing)
-                    m_SharedMaterial.SetColor(SIMPLE_COLOR_ID, m_Color);
-                else
-                    m_SharedMaterial.SetColor(SIMPLE_COLOR_ID, DEFAULT_COLOR);
+                var l_Current = m_SharedMaterial.GetColor(SIMPLE_COLOR_ID);
+                if (l_Current == m_Color)
+                    return;
+
+                if (m_OriginalColor == null)
+                    m_OriginalColor = l_Current;
+
+                m_SharedMaterial.SetColor(SIMPLE_COLOR_ID, m_Color);
+            }
+            else if (m_OriginalColor != null)
+            {
+                m_SharedMaterial.SetColor(SIMPLE_COLOR_ID, m_OriginalColor.Value);
+                m_OriginalColor = null;
             }
         }
         /// <summary>
@@ -102,14 +121,15 @@ namespace BeatSaberPlus_NoteTweaker.Patches
         /// <param name="p_NewColor">New color</param>
         public static void SetBombColorOverride(bool p_Enabled, Color p_NewColor)
         {
-            m_ShouldRecolorize = true;
+            m_OverrideColor = p_Enabled;
 
             if (p_Enabled)
                 m_Color = p_NewColor;
             else
             {
                 var l_Profile = NTConfig.Instance.GetActiveProfile();
-                m_Color = (m_Enabled && l_Profile.BombsOverrideColor) ? l_Profile.BombsColor : DEFAULT_COLOR;
+                m_OverrideColor = m_Enabled && l_Profile.BombsOverrideColor;
+                m_Color         = m_OverrideColor ? l_Profile.BombsColor : DEFAULT_COLOR;
             }
         }
 
