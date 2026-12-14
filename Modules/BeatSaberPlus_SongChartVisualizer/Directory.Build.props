@@ -24,6 +24,7 @@
 
     <!-- Plugin Load Order & Conflicts -->
     <ItemGroup>
+        <ConflictsWith Include="SongChartVisualizer" Version="*" />
     </ItemGroup>
 
     <PropertyGroup>
