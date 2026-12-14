@@ -78,7 +78,7 @@ namespace BeatSaberPlus_NoteTweaker.Patches
         /// <param name="____circleMeshRenderers">SpriteRenderer instance</param>
         internal static void Postfix(ColorNoteVisuals __instance,
                              ref ColorManager ____colorManager,
-                             ref NoteController ____noteController,
+                             ref NoteControllerBase ____noteController,
                              ref MeshRenderer[] ____arrowMeshRenderers,
                              ref MeshRenderer[] ____circleMeshRenderers,
                              ref MaterialPropertyBlockController[] ____materialPropertyBlockControllers)

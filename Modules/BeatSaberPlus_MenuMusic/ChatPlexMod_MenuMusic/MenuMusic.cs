@@ -37,7 +37,6 @@ namespace ChatPlexMod_MenuMusic
         private bool                m_WantsToQuit                   = false;
         private SongPreviewPlayer   m_PreviewPlayer                 = null;
         private AudioClip           m_OriginalMenuMusic             = null;
-        private float               m_OriginalAmbientVolumeScale    = 1f;
         private Data.Music          m_CurrentMusic                  = null;
         private AudioClip           m_CurrentMusicAudioClip         = null;
         private AudioClip           m_BackupTimeClip                = null;
@@ -70,10 +69,7 @@ namespace ChatPlexMod_MenuMusic
 
             /// Backup original settings
             if (m_PreviewPlayer != null)
-            {
-                m_OriginalMenuMusic             = m_PreviewPlayer._defaultAudioClip;
-                m_OriginalAmbientVolumeScale    = m_PreviewPlayer._ambientVolumeScale;
-            }
+                m_OriginalMenuMusic = m_PreviewPlayer._defaultAudioClip;
 
             if (UpdateMusicProvider(true))
             {
@@ -109,7 +105,6 @@ namespace ChatPlexMod_MenuMusic
             if (!m_WantsToQuit && m_PreviewPlayer != null && m_OriginalMenuMusic != null)
             {
                 m_PreviewPlayer._defaultAudioClip   = m_OriginalMenuMusic;
-                m_PreviewPlayer._ambientVolumeScale = m_OriginalAmbientVolumeScale;
                 m_PreviewPlayer.CrossfadeToDefault();
             }
             else if (m_WantsToQuit && m_PreviewPlayer)
@@ -155,8 +150,7 @@ namespace ChatPlexMod_MenuMusic
             if (MMConfig.Instance.ShowPlayer)
                 CreateFloatingPlayer();
 
-            m_PreviewPlayer._ambientVolumeScale = 0f;
-            m_PreviewPlayer._volumeScale        = 0f;
+            m_PreviewPlayer._volumeScale = 0f;
 
             /// Start a new music
             if (p_Scene != m_LastActiveScene && MMConfig.Instance.StartANewMusicOnSceneChange)
@@ -239,16 +233,14 @@ namespace ChatPlexMod_MenuMusic
                         var l_Channel           = l_ChannelController.audioSource;
                         if (l_Channel.isPlaying && l_Channel.clip == m_CurrentMusicAudioClip)
                         {
-                            m_PreviewPlayer._ambientVolumeScale = 1.0f;
-                            m_PreviewPlayer._volumeScale        = 1.0f;
+                            m_PreviewPlayer._volumeScale = 1.0f;
                         }
                     }
                 }
             }
             else
             {
-                m_PreviewPlayer._ambientVolumeScale = MMConfig.Instance.PlaybackVolume;
-                m_PreviewPlayer._volumeScale        = MMConfig.Instance.PlaybackVolume;
+                m_PreviewPlayer._volumeScale = MMConfig.Instance.PlaybackVolume;
             }
 
             if (p_FromConfig && m_PlayerFloatingPanelView != null && m_PlayerFloatingPanelView)
@@ -560,8 +552,7 @@ namespace ChatPlexMod_MenuMusic
                         if (CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker"))
                             l_Volume = 1.0f;
 
-                        m_PreviewPlayer._ambientVolumeScale = l_Volume;
-                        m_PreviewPlayer._volumeScale        = l_Volume;
+                        m_PreviewPlayer._volumeScale = l_Volume;
 
                         float l_StartTime = (MMConfig.Instance.StartSongFromBeginning || m_CurrentMusicAudioClip.length < 60) ? 0f : Mathf.Max(UnityEngine.Random.Range(m_CurrentMusicAudioClip.length * 0.2f, m_CurrentMusicAudioClip.length * 0.8f), 0.0f);
 
@@ -655,8 +646,7 @@ namespace ChatPlexMod_MenuMusic
                                 if (CP_SDK.ChatPlexSDK.GetModules().Any(x => x.Name == "Audio Tweaker"))
                                     l_Volume = 1.0f;
 
-                                m_PreviewPlayer._ambientVolumeScale = l_Volume;
-                                m_PreviewPlayer._volumeScale        = l_Volume;
+                                m_PreviewPlayer._volumeScale = l_Volume;
                             }
 
                             if (Mathf.Abs(p_EndTime - l_Channel.time) < (MMConfig.Instance.LoopCurrentMusic ? l_Interval : 3f))
