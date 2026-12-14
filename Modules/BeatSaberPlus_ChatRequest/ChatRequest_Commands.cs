@@ -322,7 +322,7 @@ namespace BeatSaberPlus_ChatRequest
         }
         private void Command_BSRHelp(IChatService p_Service, IChatMessage p_Message, string[] p_Params)
         {
-            if (!HasRequesterPermission(p_Message.Sender, CRConfig.Instance.Commands.LinkCommandPermissions))
+            if (!HasRequesterPermission(p_Message.Sender, CRConfig.Instance.Commands.BSRHelpCommandPermissions))
             {
                 SendChatMessage(CRConfig.Instance.Messages.NoPermissions, p_Service, p_Message);
                 return;
