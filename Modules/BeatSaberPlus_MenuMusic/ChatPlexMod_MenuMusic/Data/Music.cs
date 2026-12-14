@@ -138,8 +138,8 @@ namespace ChatPlexMod_MenuMusic.Data
                 yield break;
 
             var l_PathParts = m_SongPath.Split('/');
-            var l_SafePath  = string.Join("/", l_PathParts.Select(x => x == l_PathParts[0] ? x : System.Uri.EscapeUriString(x)).ToArray());
-            var l_FinalURL  = "file://" + l_SafePath.Replace("#", "%23");
+            var l_SafePath  = string.Join("/", l_PathParts.Select(x => x == l_PathParts[0] ? x : System.Uri.EscapeDataString(x)).ToArray());
+            var l_FinalURL  = "file://" + l_SafePath;
 
             yield return new WaitForEndOfFrame();
 
@@ -157,7 +157,7 @@ namespace ChatPlexMod_MenuMusic.Data
                 || l_Loader.isHttpError
                 || !string.IsNullOrEmpty(l_Loader.error))
             {
-                Logger.Instance.Error($"[ChatPlexMod_MenuMusic.Data][Music.GetAudioAsync] Can't load audio! {(!string.IsNullOrEmpty(l_Loader.error) ? l_Loader.error : string.Empty)}");
+                Logger.Instance.Error($"[ChatPlexMod_MenuMusic.Data][Music.GetAudioAsync] Can't load audio! {(!string.IsNullOrEmpty(l_Loader.error) ? l_Loader.error : string.Empty)} ({m_SongPath})");
                 p_OnError?.Invoke();
                 yield break;
             }
