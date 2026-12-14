@@ -93,6 +93,9 @@ namespace BeatSaberPlus_SongOverlay.Network
 
             m_ThreadRunning = true;
 
+            /// Unity APIs can only be used from the main thread
+            var l_GameVersion = Application.version;
+
             /// Start web socket server
             new Thread(() =>
             {
@@ -107,7 +110,7 @@ namespace BeatSaberPlus_SongOverlay.Network
                 {
                     ["_type"]               = "handshake",
                     ["protocolVersion"]     = PROTOCOL_VERSION,
-                    ["gameVersion"]         = Application.version,
+                    ["gameVersion"]         = l_GameVersion,
                     ["playerName"]          = CP_SDK_BS.Game.UserPlatform.GetUserName(),
                     ["playerPlatformId"]    = CP_SDK_BS.Game.UserPlatform.GetUserID(),
                 };
