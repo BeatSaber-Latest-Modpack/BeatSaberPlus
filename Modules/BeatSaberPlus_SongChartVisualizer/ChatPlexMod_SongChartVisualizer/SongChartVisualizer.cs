@@ -68,6 +68,7 @@ namespace ChatPlexMod_SongChartVisualizer
                 m_ChartFloatingPanel.SetSize(new Vector2(105.0f, 65.0f));
                 m_ChartFloatingPanel.SetBackground(true);
                 m_ChartFloatingPanel.SetBackgroundColor(SCVConfig.Instance.BackgroundColor);
+                m_ChartFloatingPanel.SetAlignWithFloor(SCVConfig.Instance.AlignWithFloor);
                 m_ChartFloatingPanel.OnSceneRelease(CP_SDK.EGenericScene.Playing, ChartFloatingPanel_OnRelease);
                 m_ChartFloatingPanel.SetRadius(0f);
 
@@ -190,6 +191,7 @@ namespace ChatPlexMod_SongChartVisualizer
         internal void UpdateStyle()
         {
             m_ChartFloatingPanel?.SetBackgroundColor(SCVConfig.Instance.BackgroundColor);
+            m_ChartFloatingPanel?.SetAlignWithFloor(SCVConfig.Instance.AlignWithFloor);
             m_ChartFloatingPanelView?.UpdateStyle();
         }
 
@@ -279,7 +281,7 @@ namespace ChatPlexMod_SongChartVisualizer
             m_ChartFloatingPanelView.SetGetSongTimeFunction(() => m_AudioTimeSyncController?.songTime ?? 0f);
 
             var l_RotationFollow = null as Transform;
-            if (l_HasRotation)
+            if (l_HasRotation && SCVConfig.Instance.FollowEnvironementRotation)
             {
                 var l_Atempt = 0;
                 while (l_RotationFollow == null)

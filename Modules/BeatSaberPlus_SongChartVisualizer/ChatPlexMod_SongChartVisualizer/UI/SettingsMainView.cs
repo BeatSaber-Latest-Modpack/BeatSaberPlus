@@ -132,7 +132,7 @@ namespace ChatPlexMod_SongChartVisualizer.UI
             l_Config.ShowNPSLegend              = m_ShowNPSLegend.Element.GetValue();
             l_Config.FollowEnvironementRotation = m_FollowEnvironementRotations.Element.GetValue();
 
-            SCVConfig.Instance.CursorColor      = m_BackgroundColor.Element.GetValue();
+            SCVConfig.Instance.BackgroundColor  = m_BackgroundColor.Element.GetValue();
             SCVConfig.Instance.CursorColor      = m_CursorColor.Element.GetValue();
             SCVConfig.Instance.LineColor        = m_LineColor.Element.GetValue();
             SCVConfig.Instance.LegendColor      = m_LegendColor.Element.GetValue();
@@ -164,7 +164,7 @@ namespace ChatPlexMod_SongChartVisualizer.UI
             m_ShowNPSLegend                 .SetValue(l_Config.ShowNPSLegend);
             m_FollowEnvironementRotations   .SetValue(l_Config.FollowEnvironementRotation);
 
-            m_BackgroundColor   .SetValue(SCVConfig.Instance.CursorColor);
+            m_BackgroundColor   .SetValue(SCVConfig.Instance.BackgroundColor);
             m_CursorColor       .SetValue(SCVConfig.Instance.CursorColor);
             m_LineColor         .SetValue(SCVConfig.Instance.LineColor);
             m_LegendColor       .SetValue(SCVConfig.Instance.LegendColor);
